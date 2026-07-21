@@ -1,0 +1,1847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vehicle Data Tracker — Logistics Management System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#161A2B;
+  --ink-soft:#5B6072;
+  --line:#E4E7F0;
+  --bg:#F5F6FB;
+  --card:#FFFFFF;
+  --brand:#4A4DE6;
+  --brand-dark:#3936C4;
+  --brand-100:#EEEEFD;
+  --brand-50:#F7F7FE;
+  --route:#FF7A45;
+  --good:#1A9E6B;
+  --good-bg:#E7F8F1;
+  --warn:#DE9A1F;
+  --warn-bg:#FCF3DF;
+  --bad:#E1493F;
+  --bad-bg:#FCEAE9;
+  --diesel:#4A4DE6;
+  --toll:#FF7A45;
+  --driver:#1A9E6B;
+  --rto:#DE9A1F;
+  --other:#8C90A8;
+  --radius:14px;
+  --shadow: 0 1px 2px rgba(22,26,43,0.04), 0 8px 24px -12px rgba(22,26,43,0.10);
+  --font-display:'Space Grotesk', sans-serif;
+  --font-body:'Inter', sans-serif;
+  --font-mono:'IBM Plex Mono', monospace;
+}
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0;
+  font-family:var(--font-body);
+  background:var(--bg);
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;cursor:pointer;}
+input,select{font-family:inherit;}
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-thumb{background:#D6D9E6;border-radius:8px;}
+::-webkit-scrollbar-track{background:transparent;}
+
+.route-rule{
+  height:2px;
+  background-image: repeating-linear-gradient(90deg, var(--route) 0 10px, transparent 10px 18px);
+  border-radius:2px;
+  margin:10px 0 18px;
+  opacity:.7;
+}
+
+/* ===================== LOGIN ===================== */
+#loginScreen{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:
+    radial-gradient(1200px 600px at 15% -10%, #EDEEFD 0%, transparent 60%),
+    radial-gradient(900px 500px at 110% 110%, #FFE9DD 0%, transparent 55%),
+    var(--bg);
+  padding:24px;
+}
+.login-card{
+  width:100%;
+  max-width:380px;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:20px;
+  box-shadow:var(--shadow);
+  padding:36px 32px 32px;
+}
+.brand-row{display:flex;align-items:center;gap:10px;margin-bottom:4px;}
+.brand-mark{
+  width:36px;height:36px;border-radius:10px;
+  background:linear-gradient(135deg, var(--brand), var(--brand-dark));
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;flex:none;
+}
+.brand-name{font-family:var(--font-display);font-weight:700;font-size:20px;letter-spacing:-0.02em;}
+.login-title{font-family:var(--font-display);font-size:24px;font-weight:700;margin:22px 0 2px;letter-spacing:-0.02em;}
+.login-sub{color:var(--ink-soft);font-size:13.5px;margin-bottom:22px;}
+.field{margin-bottom:16px;}
+.field label{display:block;font-size:12.5px;font-weight:600;color:var(--ink-soft);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em;}
+.field .input-wrap{position:relative;}
+.field input{
+  width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:10px;
+  font-size:14.5px;background:#FCFCFE;transition:border-color .15s, background .15s;
+}
+.field input:focus{outline:none;border-color:var(--brand);background:#fff;}
+.pw-toggle{
+  position:absolute;right:10px;top:50%;transform:translateY(-50%);
+  background:none;border:none;color:var(--ink-soft);font-size:12px;font-weight:600;padding:4px;
+}
+.remember-row{display:flex;align-items:center;justify-content:space-between;margin:2px 0 20px;font-size:13px;}
+.remember-row label{display:flex;align-items:center;gap:6px;color:var(--ink-soft);}
+.link{color:var(--brand);text-decoration:none;font-weight:600;}
+.link:hover{text-decoration:underline;}
+.btn{
+  border:none;border-radius:10px;font-weight:600;font-size:14.5px;
+  padding:11px 18px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  transition:transform .05s ease, background .15s, box-shadow .15s;
+}
+.btn:active{transform:scale(.98);}
+.btn:disabled{opacity:.6;cursor:not-allowed;}
+.btn-primary{background:var(--brand);color:#fff;box-shadow:0 6px 16px -6px rgba(74,77,230,.55);}
+.btn-primary:hover{background:var(--brand-dark);}
+.btn-block{width:100%;}
+.btn-ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);}
+.btn-ghost:hover{background:var(--bg);}
+.btn-danger-ghost{background:var(--bad-bg);color:var(--bad);border:1.5px solid transparent;}
+.btn-danger-ghost:hover{background:#f9d9d7;}
+.btn-sm{padding:7px 12px;font-size:13px;border-radius:8px;}
+.form-error{color:var(--bad);font-size:12.5px;margin-top:8px;min-height:16px;}
+.form-note{color:var(--good);font-size:12.5px;margin-top:8px;min-height:16px;}
+.login-foot{text-align:center;font-size:13px;color:var(--ink-soft);margin-top:6px;}
+.demo-hint{
+  margin-top:18px;padding:10px 12px;background:var(--brand-50);border:1px dashed #C9CBF7;
+  border-radius:10px;font-size:12px;color:var(--brand-dark);line-height:1.5;
+}
+
+/* ===================== APP SHELL ===================== */
+#appShell{display:none;min-height:100vh;}
+.app-grid{display:grid;grid-template-columns:236px 1fr;min-height:100vh;}
+.sidebar{
+  background:#181B2E;
+  color:#C7C9DE;
+  padding:20px 14px;
+  display:flex;flex-direction:column;
+  position:sticky;top:0;height:100vh;
+}
+.sidebar .brand-row{padding:6px 8px 22px;}
+.sidebar .brand-name{color:#fff;}
+.nav-section-label{font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;color:#6C7093;font-weight:700;margin:14px 10px 8px;}
+.nav-item{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;
+  color:#C7C9DE;text-decoration:none;font-size:14px;font-weight:500;margin-bottom:2px;
+  border:none;background:none;width:100%;text-align:left;
+}
+.nav-item svg{flex:none;opacity:.85;}
+.nav-item:hover{background:#252A45;color:#fff;}
+.nav-item.active{background:var(--brand);color:#fff;}
+.nav-item.active svg{opacity:1;}
+.nav-badge{
+  margin-left:auto;background:#2E3355;color:#fff;font-size:11px;font-weight:700;
+  padding:1px 7px;border-radius:20px;
+}
+.nav-item.active .nav-badge{background:rgba(255,255,255,.25);}
+.sidebar-foot{margin-top:auto;padding-top:14px;border-top:1px solid #2A2E4A;}
+.user-chip{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;}
+.user-avatar{
+  width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#7A7DF0,#4A4DE6);
+  display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:13px;flex:none;
+}
+.user-meta{overflow:hidden;}
+.user-name{font-size:13px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.user-role{font-size:11.5px;color:#8C90AE;}
+.logout-btn{
+  display:flex;align-items:center;gap:8px;width:100%;margin-top:10px;padding:9px 10px;
+  background:#252A45;border:none;border-radius:10px;color:#E7A6A0;font-size:13px;font-weight:600;
+}
+.logout-btn:hover{background:#31365a;}
+
+.main{padding:22px 30px 60px;min-width:0;}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:12px;}
+.topbar-left .crumb{font-size:12.5px;color:var(--ink-soft);font-weight:600;}
+.topbar-left h1{font-family:var(--font-display);font-size:24px;margin:2px 0 0;letter-spacing:-0.02em;}
+.topbar-right{display:flex;align-items:center;gap:10px;}
+.search-box{
+  display:flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--line);
+  border-radius:10px;padding:8px 12px;min-width:220px;
+}
+.search-box input{border:none;outline:none;background:transparent;font-size:13.5px;width:100%;}
+.search-box svg{flex:none;color:var(--ink-soft);}
+
+.page{display:none;animation:fadeIn .25s ease;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+/* Dashboard */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:18px 0;}
+.stat-card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden;
+}
+.stat-card .stat-icon{
+  width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;
+}
+.stat-label{font-size:12px;color:var(--ink-soft);font-weight:600;text-transform:uppercase;letter-spacing:.03em;}
+.stat-value{font-family:var(--font-mono);font-size:24px;font-weight:600;margin-top:4px;letter-spacing:-0.01em;}
+.stat-delta{font-size:11.5px;font-weight:600;margin-top:6px;display:inline-flex;align-items:center;gap:4px;}
+.stat-delta.up{color:var(--good);}
+.stat-delta.down{color:var(--bad);}
+
+.chart-row{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-bottom:16px;}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;}
+.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;}
+.panel-title{font-family:var(--font-display);font-weight:600;font-size:15.5px;}
+.panel-sub{font-size:12px;color:var(--ink-soft);}
+.legend-row{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:12px;font-size:12px;color:var(--ink-soft);}
+.legend-dot{display:inline-flex;align-items:center;gap:6px;}
+.legend-dot span.sw{width:9px;height:9px;border-radius:50%;display:inline-block;}
+.donut-wrap{position:relative;display:flex;align-items:center;justify-content:center;}
+.donut-center{position:absolute;text-align:center;}
+.donut-center .amt{font-family:var(--font-mono);font-weight:700;font-size:17px;}
+.donut-center .lbl{font-size:10.5px;color:var(--ink-soft);}
+
+.bottom-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.quicklink{
+  display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);
+  margin-bottom:8px;background:#FDFDFF;font-size:13.5px;font-weight:600;
+}
+.quicklink svg{color:var(--brand);flex:none;}
+.mini-row{display:flex;justify-content:space-between;font-size:12.5px;padding:9px 0;border-bottom:1px dashed var(--line);}
+.mini-row:last-child{border-bottom:none;}
+.mini-row .t{color:var(--ink-soft);}
+.mini-row .v{font-weight:600;font-family:var(--font-mono);}
+
+/* Tables */
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0 12px;flex-wrap:wrap;}
+.toolbar-left{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.filter-pills{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);padding:4px;border-radius:10px;}
+.pill{padding:6px 13px;border-radius:8px;font-size:12.5px;font-weight:600;color:var(--ink-soft);background:none;border:none;}
+.pill.active{background:var(--brand);color:#fff;}
+.table-wrap{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow-x:auto;-webkit-overflow-scrolling:touch;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+thead th{
+  text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);
+  padding:12px 16px;border-bottom:1px solid var(--line);background:#FBFBFE;white-space:nowrap;font-weight:700;
+}
+tbody td{padding:13px 16px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:hover{background:#FAFAFF;}
+.cell-strong{font-weight:600;}
+.cell-mono{font-family:var(--font-mono);}
+.cell-sub{font-size:11.5px;color:var(--ink-soft);}
+.badge{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;display:inline-block;}
+.badge.closed{background:var(--good-bg);color:var(--good);}
+.badge.active{background:var(--warn-bg);color:var(--warn);}
+.badge.pending{background:var(--bad-bg);color:var(--bad);}
+.badge.settled{background:var(--good-bg);color:var(--good);}
+.row-actions{display:flex;gap:6px;}
+.icon-btn{
+  width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:#fff;
+  display:flex;align-items:center;justify-content:center;color:var(--ink-soft);
+}
+.icon-btn:hover{background:var(--bg);color:var(--ink);}
+.icon-btn.danger:hover{background:var(--bad-bg);color:var(--bad);border-color:#f3c9c6;}
+.table-foot{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;font-size:12.5px;color:var(--ink-soft);}
+.empty-state{padding:50px 20px;text-align:center;color:var(--ink-soft);}
+.empty-state svg{margin-bottom:10px;opacity:.5;}
+
+/* Modal */
+.modal-overlay{
+  display:none;position:fixed;inset:0;background:rgba(20,22,40,.48);z-index:100;
+  align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto;backdrop-filter:blur(2px);
+}
+.modal-overlay.open{display:flex;}
+.modal{
+  background:#fff;border-radius:18px;width:100%;max-width:560px;box-shadow:0 30px 60px -20px rgba(0,0,0,.35);
+  animation:pop .18s ease;
+}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98);}to{opacity:1;transform:translateY(0) scale(1);}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid var(--line);}
+.modal-head h3{font-family:var(--font-display);font-size:17px;margin:0;}
+.modal-close{background:none;border:none;color:var(--ink-soft);width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;}
+.modal-close:hover{background:var(--bg);}
+.modal-body{padding:22px 24px;max-height:65vh;overflow-y:auto;}
+.modal-foot{display:flex;justify-content:flex-end;gap:10px;padding:16px 24px;border-top:1px solid var(--line);}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+.section-label{font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--brand);letter-spacing:.05em;margin:18px 0 10px;}
+.section-label:first-child{margin-top:0;}
+
+/* Trip detail */
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.detail-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 20px;}
+.detail-card h4{font-family:var(--font-display);font-size:13.5px;margin:0 0 12px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em;}
+.kv-row{display:flex;justify-content:space-between;padding:7px 0;font-size:13px;border-bottom:1px dashed var(--line);}
+.kv-row:last-child{border-bottom:none;}
+.kv-row .v{font-weight:600;font-family:var(--font-mono);}
+.kv-row .v.good{color:var(--good);}
+.linked-bill{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line);font-size:12.5px;}
+.linked-bill:last-child{border-bottom:none;}
+.linked-bill .bid{color:var(--brand);font-weight:600;font-family:var(--font-mono);}
+.back-btn{display:inline-flex;align-items:center;gap:6px;color:var(--ink-soft);font-size:13px;font-weight:600;background:none;border:none;margin-bottom:10px;}
+.back-btn:hover{color:var(--ink);}
+
+.toast-host{position:fixed;bottom:22px;right:22px;z-index:200;display:flex;flex-direction:column;gap:10px;}
+.toast{
+  background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;font-size:13.5px;font-weight:500;
+  box-shadow:0 10px 30px -10px rgba(0,0,0,.4);display:flex;align-items:center;gap:10px;animation:slideIn .2s ease;
+}
+.toast.success{background:#123B2C;}
+.toast.error{background:#3B1414;}
+@keyframes slideIn{from{opacity:0;transform:translateX(20px);}to{opacity:1;transform:translateX(0);}}
+
+.auth-loading{
+  position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;
+  z-index:500;font-family:var(--font-display);color:var(--ink-soft);font-size:14px;
+}
+
+@media(max-width:1080px){
+  .stat-grid{grid-template-columns:repeat(2,1fr);}
+  .chart-row{grid-template-columns:1fr;}
+  .bottom-row{grid-template-columns:1fr;}
+  .detail-grid{grid-template-columns:1fr;}
+}
+@media(max-width:760px){
+  .app-grid{grid-template-columns:1fr;}
+  .sidebar{position:fixed;left:-260px;width:230px;z-index:90;transition:left .2s;top:0;}
+  .sidebar.open{left:0;}
+  .main{padding:16px;}
+  .grid-2,.grid-3{grid-template-columns:1fr;}
+  .stat-grid{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- Shown briefly while we check for an existing Supabase session -->
+<div class="auth-loading" id="authLoading">Loading Vehicle Data Tracker…</div>
+
+<!-- ============ LOGIN SCREEN ============ -->
+<div id="loginScreen" style="display:none">
+  <div class="login-card">
+    <div class="brand-row">
+      <div class="brand-mark">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M3 13h4l2-5h6l2 5h4M3 13v5h18v-5M3 13l1.5-6A2 2 0 016.44 5.5H9M7 18a1.5 1.5 0 100 3 1.5 1.5 0 000-3zm10 0a1.5 1.5 0 100 3 1.5 1.5 0 000-3z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="brand-name">Vehicle Data Tracker</div>
+    </div>
+    <div class="login-title" id="authTitle">Welcome back</div>
+    <div class="login-sub" id="authSub">Sign in to your account</div>
+
+    <form id="loginForm">
+      <div class="field" id="nameField" style="display:none">
+        <label>Full name</label>
+        <input type="text" id="signupName" placeholder="Arun Kannan">
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="loginEmail" placeholder="you@company.com" autocomplete="email">
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <div class="input-wrap">
+          <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password">
+          <button type="button" class="pw-toggle" id="pwToggle">SHOW</button>
+        </div>
+      </div>
+      <div class="remember-row">
+        <label><input type="checkbox" id="rememberMe" checked> Stay signed in</label>
+        <a class="link" href="#" id="forgotLink">Forgot password?</a>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block" id="authSubmit">Sign in</button>
+      <div class="form-error" id="loginError"></div>
+      <div class="form-note" id="loginNote"></div>
+    </form>
+
+    <div class="login-foot" id="authSwitch">
+      Don't have an account? <a href="#" class="link">Sign up</a>
+    </div>
+    <div class="demo-hint">Your account is real and private — powered by Supabase Auth. Each login only ever sees its own trips, transports, bills and vehicles, synced across every device you sign in on.</div>
+  </div>
+</div>
+
+<!-- ============ APP SHELL ============ -->
+<div id="appShell">
+<div class="app-grid">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand-row">
+      <div class="brand-mark">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 13h4l2-5h6l2 5h4M3 13v5h18v-5M3 13l1.5-6A2 2 0 016.44 5.5H9M7 18a1.5 1.5 0 100 3 1.5 1.5 0 000-3zm10 0a1.5 1.5 0 100 3 1.5 1.5 0 000-3z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="brand-name">Vehicle Data Tracker</div>
+    </div>
+
+    <div class="nav-section-label">Overview</div>
+    <button class="nav-item active" data-page="dashboard">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="3" width="8" height="5" rx="2" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="12" width="8" height="9" rx="2" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="15" width="8" height="6" rx="2" stroke="currentColor" stroke-width="1.8"/></svg>
+      Dashboard
+    </button>
+
+    <div class="nav-section-label">Operations</div>
+    <button class="nav-item" data-page="trips">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M3 13h4l2-5h6l2 5h4M3 13v5h18v-5M3 13l1.5-6A2 2 0 016.44 5.5H9M7 18a1.5 1.5 0 100 3 1.5 1.5 0 000-3zm10 0a1.5 1.5 0 100 3 1.5 1.5 0 000-3z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Trip Info <span class="nav-badge" id="navTripCount">0</span>
+    </button>
+    <button class="nav-item" data-page="bills">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M6 3h9l3 3v15H6V3z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 9h6M9 13h6M9 17h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      Bills Info
+    </button>
+    <button class="nav-item" data-page="clients">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3.2" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 20c0-3.6 2.9-6 5.5-6s5.5 2.4 5.5 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="17.5" cy="8.5" r="2.5" stroke="currentColor" stroke-width="1.6"/><path d="M15.8 14.3c2.3.3 4.7 2.3 4.7 5.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      Transport Info
+    </button>
+    <button class="nav-item" data-page="vehicles">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M4 16V9a2 2 0 012-2h9l3 4h1a1 1 0 011 1v4h-2" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="7.5" cy="16.5" r="1.8" stroke="currentColor" stroke-width="1.6"/><circle cx="16.5" cy="16.5" r="1.8" stroke="currentColor" stroke-width="1.6"/><path d="M4 16h1.7M18.3 16H20v-2" stroke="currentColor" stroke-width="1.6"/></svg>
+      Vehicle Info
+    </button>
+
+    <div class="nav-section-label">Account</div>
+    <button class="nav-item" data-page="settings">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.7"/><path d="M19.4 13a1.7 1.7 0 00.34 1.87l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.7 1.7 0 00-1.87-.34 1.7 1.7 0 00-1 1.55V19a2 2 0 11-4 0v-.09a1.7 1.7 0 00-1-1.56 1.7 1.7 0 00-1.87.34l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.7 1.7 0 004.6 13a1.7 1.7 0 00-1.55-1H3a2 2 0 110-4h.09A1.7 1.7 0 004.6 7a1.7 1.7 0 00-.34-1.87l-.06-.06a2 2 0 112.83-2.83l.06.06A1.7 1.7 0 008.96 3a1.7 1.7 0 001-1.55V1a2 2 0 014 0v.09a1.7 1.7 0 001 1.55c.65.27 1.4.17 1.87-.34l.06-.06a2 2 0 112.83 2.83l-.06.06A1.7 1.7 0 0019.4 7c.27.65 1.55 1 1.55 1H21a2 2 0 010 4h-.09a1.7 1.7 0 00-1.51 1z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+      Settings
+    </button>
+
+    <div class="sidebar-foot">
+      <div class="user-chip">
+        <div class="user-avatar" id="sideAvatar">A</div>
+        <div class="user-meta">
+          <div class="user-name" id="sideUserName">—</div>
+          <div class="user-role">Fleet Manager</div>
+        </div>
+      </div>
+      <button class="logout-btn" id="logoutBtn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Log out
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- DASHBOARD -->
+    <section class="page active" id="page-dashboard">
+      <div class="topbar">
+        <div class="topbar-left">
+          <div class="crumb">Overview</div>
+          <h1>Dashboard</h1>
+        </div>
+        <div class="topbar-right">
+          <button class="btn btn-primary" id="newEntryBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+            New Entry
+          </button>
+        </div>
+      </div>
+      <div class="route-rule"></div>
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--brand-100);color:var(--brand)">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M3 13h4l2-5h6l2 5h4M3 13v5h18v-5M3 13l1.5-6A2 2 0 016.44 5.5H9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="stat-label">Total Trips</div>
+          <div class="stat-value" id="statTotalTrips">0</div>
+          <div class="stat-delta up" id="statTripsDelta">— all time</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--good-bg);color:var(--good)">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M12 2v20M17 6.5c0-2-2.2-3.5-5-3.5s-5 1.5-5 3.7c0 4.5 10 2 10 6.5 0 2.2-2.2 3.8-5 3.8s-5-1.6-5-3.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </div>
+          <div class="stat-label">Net Profit</div>
+          <div class="stat-value" id="statNetProfit">₹0</div>
+          <div class="stat-delta up" id="statProfitDelta">— all time</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--warn-bg);color:var(--warn)">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M6 3h9l3 3v15H6V3z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 9h6M9 13h6M9 17h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </div>
+          <div class="stat-label">Total Expenses</div>
+          <div class="stat-value" id="statTotalExpenses">₹0</div>
+          <div class="stat-delta down" id="statExpDelta">— all time</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--brand-100);color:var(--brand)">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3.5 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </div>
+          <div class="stat-label">Active Trips</div>
+          <div class="stat-value" id="statActiveTrips">0</div>
+          <div class="stat-delta up" id="statActiveSub">running now</div>
+        </div>
+      </div>
+
+      <div class="chart-row">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title">Vehicle Hire vs Expenses</div>
+              <div class="panel-sub">Monthly comparison</div>
+            </div>
+          </div>
+          <canvas id="revExpChart" height="230"></canvas>
+          <div class="legend-row">
+            <span class="legend-dot"><span class="sw" style="background:#4A4DE6"></span>Vehicle Hire</span>
+            <span class="legend-dot"><span class="sw" style="background:#D9DBEE"></span>Expenses</span>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title">Expense Breakdown</div>
+              <div class="panel-sub">Share of total expenses</div>
+            </div>
+          </div>
+          <div class="donut-wrap">
+            <canvas id="expenseDonut" height="200"></canvas>
+            <div class="donut-center">
+              <div class="amt" id="donutCenterAmt">₹0</div>
+              <div class="lbl">Total</div>
+            </div>
+          </div>
+          <div class="legend-row" id="donutLegend"></div>
+        </div>
+      </div>
+
+      <div class="bottom-row">
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">Quick Links</div></div>
+          <button class="quicklink" data-page="trips">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2"/></svg>
+            Add a new trip
+          </button>
+          <button class="quicklink" data-page="clients">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3.2" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 20c0-3.6 2.9-6 5.5-6s5.5 2.4 5.5 6" stroke="currentColor" stroke-width="1.7"/></svg>
+            Register a transport
+          </button>
+          <button class="quicklink" data-page="bills">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 3h9l3 3v15H6V3z" stroke="currentColor" stroke-width="1.7"/></svg>
+            Review pending bills
+          </button>
+          <button class="quicklink" data-page="vehicles">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 16V9a2 2 0 012-2h9l3 4h1a1 1 0 011 1v4h-2" stroke="currentColor" stroke-width="1.7"/></svg>
+            Manage vehicles
+          </button>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">Recent Activity</div><div class="panel-sub" id="lastUpdated">Just now</div></div>
+          <div id="recentActivity"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRIPS -->
+    <section class="page" id="page-trips">
+      <div class="topbar">
+        <div class="topbar-left"><div class="crumb">Operations</div><h1>Trip Management</h1></div>
+        <div class="topbar-right">
+          <button class="btn btn-primary" id="addTripBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+            New Trip
+          </button>
+        </div>
+      </div>
+      <div class="route-rule"></div>
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div class="filter-pills" id="tripFilterPills">
+            <button class="pill active" data-filter="all">All</button>
+            <button class="pill" data-filter="active">Active</button>
+            <button class="pill" data-filter="closed">Closed</button>
+          </div>
+        </div>
+        <div class="search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/><path d="M21 21l-4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <input type="text" id="tripSearch" placeholder="Search trip ID, transport, driver...">
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Trip ID</th><th>Dates</th><th>Transport</th><th>Driver</th><th>Status</th><th>Vehicle Hire</th><th>Profit</th><th>Actions</th>
+          </tr></thead>
+          <tbody id="tripsTableBody"></tbody>
+        </table>
+        <div class="table-foot"><span id="tripsCountLabel">0 trips</span><span>Synced to your account</span></div>
+      </div>
+    </section>
+
+    <!-- TRIP DETAIL -->
+    <section class="page" id="page-tripDetail">
+      <button class="back-btn" id="backToTrips">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Back to trips
+      </button>
+      <div class="topbar">
+        <div class="topbar-left"><div class="crumb" id="tdCrumb">Trip Info</div><h1 id="tdTitle">TRP/0000</h1></div>
+        <div class="topbar-right"><span class="badge" id="tdStatusBadge">—</span></div>
+      </div>
+      <div class="route-rule"></div>
+      <div class="detail-grid">
+        <div class="detail-card">
+          <h4>Odometer</h4>
+          <div class="kv-row"><span>Total KM</span><span class="v" id="tdKm">—</span></div>
+          <div class="kv-row"><span>Total Diesel</span><span class="v" id="tdDiesel">—</span></div>
+          <div class="kv-row"><span>Mileage</span><span class="v" id="tdMileage">—</span></div>
+          <div class="kv-row"><span>Vehicle</span><span class="v" id="tdVehicle">—</span></div>
+        </div>
+        <div class="detail-card">
+          <h4>Financials</h4>
+          <div class="kv-row"><span>Total Vehicle Hire</span><span class="v" id="tdRevenue">—</span></div>
+          <div class="kv-row"><span>Total Expenses</span><span class="v" id="tdExpenses">—</span></div>
+          <div class="kv-row"><span>Net Profit</span><span class="v good" id="tdProfit">—</span></div>
+        </div>
+        <div class="detail-card">
+          <h4>Expense Breakdown</h4>
+          <div class="kv-row"><span>Diesel</span><span class="v" id="tdExpDiesel">—</span></div>
+          <div class="kv-row"><span>Toll</span><span class="v" id="tdExpToll">—</span></div>
+          <div class="kv-row"><span>Driver Allowance</span><span class="v" id="tdExpDriver">—</span></div>
+          <div class="kv-row"><span>Total RTO Expense</span><span class="v" id="tdExpRto">—</span></div>
+          <div class="kv-row"><span>Loading Charge</span><span class="v" id="tdExpLoading">—</span></div>
+          <div class="kv-row"><span>Unloading Charge</span><span class="v" id="tdExpUnloading">—</span></div>
+          <div class="kv-row"><span>Other Expense</span><span class="v" id="tdExpOther">—</span></div>
+        </div>
+        <div class="detail-card">
+          <h4>Linked Bills</h4>
+          <div id="tdLinkedBills"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLIENTS -->
+    <section class="page" id="page-clients">
+      <div class="topbar">
+        <div class="topbar-left"><div class="crumb">Operations</div><h1>Transport Management</h1></div>
+        <div class="topbar-right">
+          <button class="btn btn-primary" id="addClientBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+            Add Transport
+          </button>
+        </div>
+      </div>
+      <div class="route-rule"></div>
+      <div class="toolbar">
+        <div class="toolbar-left"><span class="panel-sub" id="clientCountLabel">0 clients</span></div>
+        <div class="search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/><path d="M21 21l-4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <input type="text" id="clientSearch" placeholder="Search transport name, phone...">
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Transport Name</th><th>Phone</th><th>Address</th><th>Total Pending</th><th>Recent Payment</th><th>Actions</th>
+          </tr></thead>
+          <tbody id="clientsTableBody"></tbody>
+        </table>
+        <div class="table-foot"><span id="clientsFootCount"></span><span>Synced to your account</span></div>
+      </div>
+    </section>
+
+    <!-- BILLS -->
+    <section class="page" id="page-bills">
+      <div class="topbar">
+        <div class="topbar-left"><div class="crumb">Operations</div><h1>Bills Info</h1></div>
+      </div>
+      <div class="route-rule"></div>
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div class="filter-pills" id="billFilterPills">
+            <button class="pill active" data-filter="all">All</button>
+            <button class="pill" data-filter="pending">Pending</button>
+            <button class="pill" data-filter="settled">Settled</button>
+          </div>
+        </div>
+        <div class="search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/><path d="M21 21l-4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <input type="text" id="billSearch" placeholder="Search bill ID, transport, route...">
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Bill ID</th><th>Date</th><th>Transport / Route</th><th>Vehicle Hire</th><th>Advance</th><th>Total Exp</th><th>Profit</th><th>Status</th><th>Actions</th>
+          </tr></thead>
+          <tbody id="billsTableBody"></tbody>
+        </table>
+        <div class="table-foot"><span id="billsCountLabel">0 bills</span><span>Synced to your account</span></div>
+      </div>
+    </section>
+
+    <!-- VEHICLES -->
+    <section class="page" id="page-vehicles">
+      <div class="topbar">
+        <div class="topbar-left"><div class="crumb">Operations</div><h1>Vehicle Info</h1></div>
+        <div class="topbar-right">
+          <button class="btn btn-primary" id="addVehicleBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+            Add Vehicle
+          </button>
+        </div>
+      </div>
+      <div class="route-rule"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Vehicle No.</th><th>Type</th><th>Assigned Driver</th><th>Status</th><th>Total Trips</th><th>Total KM</th><th>Actions</th></tr></thead>
+          <tbody id="vehiclesTableBody"></tbody>
+        </table>
+        <div class="table-foot"><span id="vehiclesCountLabel">0 vehicles</span><span>Synced to your account</span></div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="page" id="page-settings">
+      <div class="topbar"><div class="topbar-left"><div class="crumb">Account</div><h1>Settings</h1></div></div>
+      <div class="route-rule"></div>
+      <div class="detail-grid">
+        <div class="detail-card">
+          <h4>Profile</h4>
+          <div class="field"><label>Full name</label><input type="text" id="settingsName" value=""></div>
+          <div class="field"><label>Email</label><input type="email" id="settingsEmail" value="" disabled></div>
+          <div class="field"><label>Role</label><input type="text" id="settingsRole" value="Fleet Manager"></div>
+          <button class="btn btn-primary" id="saveProfileBtn">Save changes</button>
+        </div>
+        <div class="detail-card">
+          <h4>Company</h4>
+          <div class="field"><label>Company name</label><input type="text" id="settingsCompany" value="Vehicle Data Tracker Logistics Pvt Ltd"></div>
+          <div class="field"><label>Currency symbol</label><input type="text" id="settingsCurrency" value="₹"></div>
+          <div class="field"><label>Default RTO rate (%)</label><input type="text" id="settingsRto" value="7"></div>
+          <button class="btn btn-primary" id="saveCompanyBtn">Save changes</button>
+        </div>
+        <div class="detail-card">
+          <h4>Data</h4>
+          <p style="font-size:13px;color:var(--ink-soft);line-height:1.6;margin-top:0">This clears all trips, transports, bills and vehicles stored under your account. This cannot be undone.</p>
+          <button class="btn btn-danger-ghost" id="resetDataBtn">Clear all data</button>
+        </div>
+        <div class="detail-card">
+          <h4>Session</h4>
+          <p style="font-size:13px;color:var(--ink-soft);line-height:1.6;margin-top:0">Signed in as <strong id="settingsSignedInAs">—</strong>.</p>
+          <button class="btn btn-ghost" id="settingsLogoutBtn">Log out</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+</div>
+
+<!-- ============ MODALS ============ -->
+
+<!-- Trip Modal -->
+<div class="modal-overlay" id="tripModalOverlay">
+  <div class="modal">
+    <div class="modal-head"><h3 id="tripModalTitle">New Trip</h3><button class="modal-close" data-close>&times;</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="tripEditId">
+      <div class="section-label">Trip Details</div>
+      <div class="grid-2">
+        <div class="field"><label>Transport</label>
+          <select id="tripClient"></select>
+        </div>
+        <div class="field"><label>Vehicle</label>
+          <select id="tripVehicle"></select>
+        </div>
+        <div class="field"><label>Start date</label><input type="date" id="tripStart"></div>
+        <div class="field"><label>End date</label><input type="date" id="tripEnd"></div>
+        <div class="field"><label>Route</label><input type="text" id="tripRoute" placeholder="Tiruppur → Chennai"></div>
+        <div class="field"><label>Status</label>
+          <select id="tripStatus"><option value="active">Active</option><option value="closed">Closed</option></select>
+        </div>
+      </div>
+      <div class="section-label">Odometer</div>
+      <div class="grid-3">
+        <div class="field"><label>Total KM</label><input type="number" id="tripKm" value="0"></div>
+        <div class="field"><label>Total diesel (L)</label><input type="number" id="tripDieselL" value="0"></div>
+        <div class="field"><label>Diesel cost (₹)</label><input type="number" id="tripDieselCost" value="0"></div>
+      </div>
+      <div class="section-label">Financials</div>
+      <div class="grid-3">
+        <div class="field"><label>Vehicle Hire (₹)</label><input type="number" id="tripRevenue" value="0"></div>
+        <div class="field"><label>Advance (₹)</label><input type="number" id="tripAdvance" value="0"></div>
+        <div class="field"><label>Toll (₹)</label><input type="number" id="tripToll" value="0"></div>
+        <div class="field"><label>Driver allowance (₹)</label><input type="number" id="tripDriverAllowance" value="0"></div>
+        <div class="field"><label>RTO expense (₹)</label><input type="number" id="tripRto" value="0"></div>
+        <div class="field"><label>Loading charge (₹)</label><input type="number" id="tripLoading" value="0"></div>
+        <div class="field"><label>Unloading charge (₹)</label><input type="number" id="tripUnloading" value="0"></div>
+        <div class="field"><label>Other expense (₹)</label><input type="number" id="tripOther" value="0"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-close>Cancel</button>
+      <button class="btn btn-primary" id="saveTripBtn">Save trip</button>
+    </div>
+  </div>
+</div>
+
+<!-- Transport (Client) Modal -->
+<div class="modal-overlay" id="clientModalOverlay">
+  <div class="modal">
+    <div class="modal-head"><h3 id="clientModalTitle">Add Transport</h3><button class="modal-close" data-close>&times;</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="clientEditId">
+      <div class="field"><label>Transport name</label><input type="text" id="clientName" placeholder="Harbour Transport"></div>
+      <div class="grid-2">
+        <div class="field"><label>Phone number</label><input type="text" id="clientPhone" placeholder="9876543210"></div>
+        <div class="field"><label>Address</label><input type="text" id="clientAddress" placeholder="City, State"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Total pending (₹)</label><input type="number" id="clientPending" value="0"></div>
+        <div class="field"><label>Recent payment (₹)</label><input type="number" id="clientRecentPayment" value="0"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-close>Cancel</button>
+      <button class="btn btn-primary" id="saveClientBtn">Save transport</button>
+    </div>
+  </div>
+</div>
+
+<!-- Vehicle Modal -->
+<div class="modal-overlay" id="vehicleModalOverlay">
+  <div class="modal">
+    <div class="modal-head"><h3 id="vehicleModalTitle">Add Vehicle</h3><button class="modal-close" data-close>&times;</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="vehicleEditId">
+      <div class="grid-2">
+        <div class="field"><label>Vehicle number</label><input type="text" id="vehicleNumber" placeholder="TN 39 AB 1234"></div>
+        <div class="field"><label>Type</label>
+          <select id="vehicleType"><option>Truck</option><option>Trailer</option><option>Mini Van</option><option>Container</option></select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Assigned driver</label><input type="text" id="vehicleDriver" placeholder="Sounder Kumar"></div>
+        <div class="field"><label>Status</label>
+          <select id="vehicleStatus"><option value="available">Available</option><option value="on-trip">On Trip</option><option value="maintenance">Maintenance</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-close>Cancel</button>
+      <button class="btn btn-primary" id="saveVehicleBtn">Save vehicle</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm delete modal -->
+<div class="modal-overlay" id="confirmModalOverlay">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-head"><h3>Confirm delete</h3><button class="modal-close" data-close>&times;</button></div>
+    <div class="modal-body"><p id="confirmMessage" style="font-size:14px;color:var(--ink-soft)">Are you sure?</p></div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-close>Cancel</button>
+      <button class="btn btn-danger-ghost" id="confirmDeleteBtn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-host" id="toastHost"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* =========================================================
+   Vehicle Data Tracker — real accounts via Supabase Auth. Each signed-in
+   user only ever sees their own row of data (keyed by their
+   auth user id), synced across every device they log into.
+   ========================================================= */
+
+const SUPABASE_URL = 'https://qpbdnhercrqplahyvmft.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_6dh-C6Fqv5zSetZq9RmFQw_Mk9PRmf_';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+});
+
+let SAVE_IN_FLIGHT = false;
+let SAVE_QUEUED = false;
+
+/* Each user's app data lives in its own row, keyed by their Supabase
+   Auth user id (`id` column = auth.uid()). Row-level security on the
+   `logitrack_app_data` table should restrict each user to their own row. */
+async function loadFromCloud(){
+  try{
+    const { data, error } = await sb
+      .from('logitrack_app_data')
+      .select('data')
+      .eq('id', CURRENT_USER.id)
+      .maybeSingle();
+    if(error) throw error;
+    if(data && data.data){
+      const cloud = data.data;
+      DB = { clients: cloud.clients||[], vehicles: cloud.vehicles||[], trips: cloud.trips||[] };
+      TRIP_SEQ = cloud.tripSeq || 1;
+      BILL_SEQ = cloud.billSeq || 1;
+    } else {
+      // First time this user has signed in — create their (empty) row.
+      DB = seedData();
+      TRIP_SEQ = 1; BILL_SEQ = 1;
+      await saveToCloud();
+    }
+  } catch(err){
+    console.error('Cloud load failed', err);
+    toast('Could not load your data — check connection', 'error');
+  }
+}
+
+async function saveToCloud(){
+  if(!CURRENT_USER) return;
+  if(SAVE_IN_FLIGHT){ SAVE_QUEUED = true; return; }
+  SAVE_IN_FLIGHT = true;
+  try{
+    const payload = { clients: DB.clients, vehicles: DB.vehicles, trips: DB.trips, tripSeq: TRIP_SEQ, billSeq: BILL_SEQ };
+    const { error } = await sb
+      .from('logitrack_app_data')
+      .upsert({ id: CURRENT_USER.id, data: payload, updated_at: new Date().toISOString() });
+    if(error) throw error;
+  } catch(err){
+    console.error('Cloud save failed', err);
+    toast('Could not sync to cloud — check connection', 'error');
+  } finally {
+    SAVE_IN_FLIGHT = false;
+    if(SAVE_QUEUED){ SAVE_QUEUED = false; saveToCloud(); }
+  }
+}
+
+const fmt = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
+const fmt1 = (n) => Number(n).toLocaleString('en-IN', {maximumFractionDigits:1});
+const uid = (p) => p + '-' + Math.random().toString(36).slice(2,8);
+const todayISO = () => new Date().toISOString().slice(0,10);
+
+function seedData(){
+  // Every new account starts empty — no built-in demo data.
+  return {clients: [], vehicles: [], trips: []};
+}
+
+let DB = seedData();
+let CURRENT_USER = null;
+let ACTIVE_TRIP_FILTER = 'all';
+let ACTIVE_BILL_FILTER = 'all';
+let VIEWING_TRIP_ID = null;
+let DELETE_ACTION = null;
+let TRIP_SEQ = 1;
+let BILL_SEQ = 1;
+
+/* ---------------- Toasts ---------------- */
+function toast(msg, type='default'){
+  const host = document.getElementById('toastHost');
+  const el = document.createElement('div');
+  el.className = 'toast ' + (type==='success'?'success':type==='error'?'error':'');
+  el.innerHTML = msg;
+  host.appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; el.style.transition='opacity .3s'; setTimeout(()=>el.remove(),300); }, 2600);
+}
+
+/* ---------------- Derive a display name ---------------- */
+function nameFromUser(user){
+  const meta = user.user_metadata || {};
+  if(meta.full_name) return meta.full_name;
+  const emailPrefix = (user.email||'').split('@')[0] || 'there';
+  return emailPrefix.replace(/[.\-_]/g,' ').replace(/\b\w/g, c=>c.toUpperCase());
+}
+
+/* ---------------- Auth ---------------- */
+let SIGNUP_MODE = false;
+let AUTH_BUSY = false;
+
+document.getElementById('authSwitch').addEventListener('click', (e)=>{
+  if(e.target.tagName !== 'A') return;
+  e.preventDefault();
+  SIGNUP_MODE = !SIGNUP_MODE;
+  document.getElementById('nameField').style.display = SIGNUP_MODE ? 'block' : 'none';
+  document.getElementById('authTitle').textContent = SIGNUP_MODE ? 'Create account' : 'Welcome back';
+  document.getElementById('authSub').textContent = SIGNUP_MODE ? 'Set up your Vehicle Data Tracker account' : 'Sign in to your account';
+  document.getElementById('authSubmit').textContent = SIGNUP_MODE ? 'Create account' : 'Sign in';
+  document.getElementById('loginError').textContent = '';
+  document.getElementById('loginNote').textContent = '';
+  document.getElementById('authSwitch').innerHTML = SIGNUP_MODE
+    ? 'Already have an account? <a href="#" class="link">Sign in</a>'
+    : 'Don\'t have an account? <a href="#" class="link">Sign up</a>';
+});
+
+document.getElementById('pwToggle').addEventListener('click', ()=>{
+  const pw = document.getElementById('loginPassword');
+  const btn = document.getElementById('pwToggle');
+  if(pw.type === 'password'){ pw.type='text'; btn.textContent='HIDE'; } else { pw.type='password'; btn.textContent='SHOW'; }
+});
+
+document.getElementById('forgotLink').addEventListener('click', async (e)=>{
+  e.preventDefault();
+  const email = document.getElementById('loginEmail').value.trim();
+  const errEl = document.getElementById('loginError');
+  const noteEl = document.getElementById('loginNote');
+  errEl.textContent = ''; noteEl.textContent = '';
+  if(!email || !email.includes('@')){ errEl.textContent = 'Enter your email above first, then click "Forgot password?".'; return; }
+  try{
+    const { error } = await sb.auth.resetPasswordForEmail(email);
+    if(error) throw error;
+    noteEl.textContent = 'Password reset email sent to ' + email + '.';
+  } catch(err){
+    errEl.textContent = err.message || 'Could not send reset email.';
+  }
+});
+
+document.getElementById('loginForm').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  if(AUTH_BUSY) return;
+  const email = document.getElementById('loginEmail').value.trim();
+  const pw = document.getElementById('loginPassword').value;
+  const errEl = document.getElementById('loginError');
+  const noteEl = document.getElementById('loginNote');
+  errEl.textContent = ''; noteEl.textContent = '';
+
+  if(!email || !email.includes('@')){ errEl.textContent = 'Enter a valid email address.'; return; }
+  if(!pw || pw.length < 6){ errEl.textContent = 'Password must be at least 6 characters.'; return; }
+  const fullName = document.getElementById('signupName').value.trim();
+  if(SIGNUP_MODE && !fullName){ errEl.textContent = 'Enter your full name.'; return; }
+
+  const submitBtn = document.getElementById('authSubmit');
+  AUTH_BUSY = true;
+  submitBtn.disabled = true;
+  const originalLabel = submitBtn.textContent;
+  submitBtn.textContent = SIGNUP_MODE ? 'Creating account…' : 'Signing in…';
+
+  try{
+    if(SIGNUP_MODE){
+      const { data, error } = await sb.auth.signUp({
+        email, password: pw,
+        options: { data: { full_name: fullName } }
+      });
+      if(error) throw error;
+      if(data.session){
+        // Email confirmation is off — signed in immediately.
+        await onSignedIn(data.user);
+      } else {
+        // Email confirmation is required by this Supabase project.
+        noteEl.textContent = 'Account created! Check ' + email + ' for a confirmation link, then sign in.';
+        SIGNUP_MODE = false;
+        document.getElementById('authSwitch').click();
+        document.getElementById('nameField').style.display = 'none';
+        document.getElementById('authTitle').textContent = 'Welcome back';
+        document.getElementById('authSub').textContent = 'Sign in to your account';
+        document.getElementById('authSubmit').textContent = 'Sign in';
+        document.getElementById('loginNote').textContent = 'Account created! Check ' + email + ' for a confirmation link, then sign in.';
+      }
+    } else {
+      const { data, error } = await sb.auth.signInWithPassword({ email, password: pw });
+      if(error) throw error;
+      await onSignedIn(data.user);
+    }
+  } catch(err){
+    errEl.textContent = err.message || 'Something went wrong. Please try again.';
+  } finally {
+    AUTH_BUSY = false;
+    submitBtn.disabled = false;
+    submitBtn.textContent = originalLabel;
+  }
+});
+
+async function onSignedIn(user){
+  CURRENT_USER = { id: user.id, name: nameFromUser(user), email: user.email };
+  await enterApp();
+}
+
+async function enterApp(){
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('appShell').style.display = 'block';
+  document.getElementById('sideUserName').textContent = CURRENT_USER.name;
+  document.getElementById('sideAvatar').textContent = (CURRENT_USER.name.trim().charAt(0) || 'U').toUpperCase();
+  document.getElementById('settingsSignedInAs').textContent = CURRENT_USER.email;
+  document.getElementById('settingsName').value = CURRENT_USER.name;
+  document.getElementById('settingsEmail').value = CURRENT_USER.email;
+  await loadFromCloud();
+  renderAll();
+  toast('Signed in as ' + CURRENT_USER.name, 'success');
+}
+
+async function doLogout(){
+  try{ await sb.auth.signOut(); } catch(err){ console.error('Sign out failed', err); }
+  CURRENT_USER = null;
+  DB = seedData();
+  document.getElementById('appShell').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('loginForm').reset();
+  document.getElementById('loginError').textContent = '';
+  document.getElementById('loginNote').textContent = '';
+  navigateTo('dashboard');
+}
+document.getElementById('logoutBtn').addEventListener('click', doLogout);
+document.getElementById('settingsLogoutBtn').addEventListener('click', doLogout);
+
+/* On load, check for an existing Supabase session so refreshing the
+   page (or coming back from another device where you stayed signed
+   in) doesn't require logging in again. */
+async function bootstrapAuth(){
+  try{
+    const { data } = await sb.auth.getSession();
+    document.getElementById('authLoading').style.display = 'none';
+    if(data.session && data.session.user){
+      CURRENT_USER = { id: data.session.user.id, name: nameFromUser(data.session.user), email: data.session.user.email };
+      document.getElementById('loginScreen').style.display = 'none';
+      await enterApp();
+    } else {
+      document.getElementById('loginScreen').style.display = 'flex';
+    }
+  } catch(err){
+    console.error('Session check failed', err);
+    document.getElementById('authLoading').style.display = 'none';
+    document.getElementById('loginScreen').style.display = 'flex';
+  }
+}
+
+sb.auth.onAuthStateChange((event, session)=>{
+  if(event === 'SIGNED_OUT'){
+    CURRENT_USER = null;
+  }
+});
+
+bootstrapAuth();
+
+/* ---------------- Navigation ---------------- */
+function navigateTo(pageId){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const target = document.getElementById('page-'+pageId);
+  if(target) target.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    n.classList.toggle('active', n.dataset.page === pageId);
+  });
+  if(window.innerWidth <= 760) document.getElementById('sidebar').classList.remove('open');
+}
+document.querySelectorAll('.nav-item[data-page]').forEach(btn=>{
+  btn.addEventListener('click', ()=> navigateTo(btn.dataset.page));
+});
+document.querySelectorAll('.quicklink[data-page]').forEach(btn=>{
+  btn.addEventListener('click', ()=> navigateTo(btn.dataset.page));
+});
+document.getElementById('backToTrips').addEventListener('click', ()=> navigateTo('trips'));
+
+/* ---------------- Modal helpers ---------------- */
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('[data-close]').forEach(btn=>{
+  btn.addEventListener('click', (e)=>{
+    const overlay = e.target.closest('.modal-overlay');
+    overlay.classList.remove('open');
+  });
+});
+document.querySelectorAll('.modal-overlay').forEach(ov=>{
+  ov.addEventListener('click', (e)=>{ if(e.target === ov) ov.classList.remove('open'); });
+});
+
+function confirmDelete(message, action){
+  document.getElementById('confirmMessage').textContent = message;
+  DELETE_ACTION = action;
+  openModal('confirmModalOverlay');
+}
+document.getElementById('confirmDeleteBtn').addEventListener('click', ()=>{
+  if(DELETE_ACTION) DELETE_ACTION();
+  DELETE_ACTION = null;
+  closeModal('confirmModalOverlay');
+});
+
+/* ---------------- Derived calculations ---------------- */
+function clientName(id){ const c = DB.clients.find(x=>x.id===id); return c ? c.name : 'Unknown transport'; }
+function vehicleNumber(id){ const v = DB.vehicles.find(x=>x.id===id); return v ? v.number : '—'; }
+
+function computeStats(){
+  const totalTrips = DB.trips.length;
+  const activeTrips = DB.trips.filter(t=>t.status==='active').length;
+  const totalRevenue = DB.trips.reduce((s,t)=>s+t.revenue,0);
+  const totalExpenses = DB.trips.reduce((s,t)=>s+t.totalExp,0);
+  const netProfit = totalRevenue - totalExpenses;
+  return {totalTrips, activeTrips, totalRevenue, totalExpenses, netProfit};
+}
+
+function monthKey(dateStr){
+  const d = new Date(dateStr);
+  return d.toLocaleString('en-US',{month:'short'});
+}
+
+function computeMonthly(){
+  const months = {};
+  DB.trips.forEach(t=>{
+    const key = monthKey(t.start);
+    if(!months[key]) months[key] = {revenue:0, expense:0};
+    months[key].revenue += t.revenue;
+    months[key].expense += t.totalExp;
+  });
+  return months;
+}
+
+function computeExpenseBreakdown(){
+  const b = {diesel:0, toll:0, driver:0, rto:0, loading:0, unloading:0, other:0};
+  DB.trips.forEach(t=>{
+    b.diesel += t.dieselCost;
+    b.toll += t.toll;
+    b.driver += t.driverAllowance;
+    b.rto += t.rto;
+    b.loading += t.loading||0;
+    b.unloading += t.unloading||0;
+    b.other += t.other;
+  });
+  return b;
+}
+
+function niceCeiling(v){
+  if(v<=0) return 1;
+  const pow = Math.pow(10, Math.floor(Math.log10(v)));
+  const norm = v/pow;
+  const niceNorm = norm<=1?1: norm<=2?2: norm<=5?5:10;
+  return niceNorm*pow;
+}
+function shortMoney(v){
+  if(v>=100000) return '₹'+(Math.round((v/100000)*10)/10)+'L';
+  if(v>=1000) return '₹'+(Math.round((v/1000)*10)/10)+'k';
+  return '₹'+Math.round(v);
+}
+function drawRoundedBar(ctx,x,y,w,h,color){
+  if(h<=0) return;
+  const r = Math.min(4, w/2, h/2);
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x, y+h);
+  ctx.lineTo(x, y+r);
+  ctx.arcTo(x,y,x+r,y,r);
+  ctx.lineTo(x+w-r,y);
+  ctx.arcTo(x+w,y,x+w,y+r,r);
+  ctx.lineTo(x+w,y+h);
+  ctx.closePath();
+  ctx.fill();
+}
+function prepCanvas(canvas, cssHeight){
+  const dpr = window.devicePixelRatio || 1;
+  const cssWidth = canvas.parentElement.clientWidth || canvas.clientWidth || 320;
+  canvas.style.width = '100%';
+  canvas.style.height = cssHeight + 'px';
+  canvas.width = Math.max(1, Math.round(cssWidth * dpr));
+  canvas.height = Math.max(1, Math.round(cssHeight * dpr));
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,cssWidth,cssHeight);
+  return {ctx, cssWidth, cssHeight};
+}
+
+/* Hand-drawn bar chart — no external library, works fully offline */
+function drawRevExpChart(){
+  const canvas = document.getElementById('revExpChart');
+  const {ctx, cssWidth, cssHeight} = prepCanvas(canvas, 230);
+  const monthly = computeMonthly();
+  const labels = Object.keys(monthly);
+  const revData = labels.map(k=>monthly[k].revenue);
+  const expData = labels.map(k=>monthly[k].expense);
+
+  if(labels.length===0){
+    ctx.fillStyle = '#8C90A8';
+    ctx.font = '13px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('No trips yet — add a trip to see this chart', cssWidth/2, cssHeight/2);
+    return;
+  }
+
+  const padL = 48, padR = 10, padT = 12, padB = 28;
+  const chartW = cssWidth - padL - padR;
+  const chartH = cssHeight - padT - padB;
+  const niceMax = niceCeiling(Math.max(1, ...revData, ...expData));
+
+  ctx.strokeStyle = '#EFF0F7';
+  ctx.lineWidth = 1;
+  ctx.fillStyle = '#8C90A8';
+  ctx.font = '10.5px "IBM Plex Mono", monospace';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  for(let i=0;i<=4;i++){
+    const v = niceMax * i/4;
+    const y = padT + chartH - (v/niceMax)*chartH;
+    ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(padL+chartW,y); ctx.stroke();
+    ctx.fillText(shortMoney(v), padL-8, y);
+  }
+
+  const groupW = chartW / labels.length;
+  const barW = Math.max(6, Math.min(20, groupW*0.28));
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  labels.forEach((lab,i)=>{
+    const groupX = padL + i*groupW + groupW/2;
+    const revH = (revData[i]/niceMax)*chartH;
+    const expH = (expData[i]/niceMax)*chartH;
+    drawRoundedBar(ctx, groupX-barW-3, padT+chartH-revH, barW, revH, '#4A4DE6');
+    drawRoundedBar(ctx, groupX+3, padT+chartH-expH, barW, expH, '#D9DBEE');
+    ctx.fillStyle = '#5B6072';
+    ctx.font = '11.5px Inter, sans-serif';
+    ctx.fillText(lab, groupX, padT+chartH+8);
+  });
+}
+
+/* Hand-drawn donut chart — no external library, works fully offline */
+function drawExpenseDonut(donutData, donutColors){
+  const canvas = document.getElementById('expenseDonut');
+  const size = 200;
+  const {ctx} = prepCanvas(canvas, size);
+  const cssWidth = canvas.parentElement.clientWidth || size;
+  const cx = cssWidth/2, cy = size/2;
+  const rOuter = Math.min(cssWidth, size)/2 - 6;
+  const rInner = rOuter * 0.72;
+  const total = donutData.reduce((a,b)=>a+b,0);
+
+  if(total<=0){
+    ctx.strokeStyle = '#EFF0F7';
+    ctx.lineWidth = rOuter-rInner;
+    ctx.beginPath();
+    ctx.arc(cx,cy,(rOuter+rInner)/2,0,Math.PI*2);
+    ctx.stroke();
+    return;
+  }
+  let start = -Math.PI/2;
+  donutData.forEach((v,i)=>{
+    if(v<=0) return;
+    const angle = (v/total)*Math.PI*2;
+    ctx.beginPath();
+    ctx.moveTo(cx,cy);
+    ctx.arc(cx,cy,rOuter,start,start+angle);
+    ctx.closePath();
+    ctx.fillStyle = donutColors[i];
+    ctx.fill();
+    start += angle;
+  });
+  ctx.globalCompositeOperation = 'destination-out';
+  ctx.beginPath();
+  ctx.arc(cx,cy,rInner,0,Math.PI*2);
+  ctx.fill();
+  ctx.globalCompositeOperation = 'source-over';
+}
+
+/* ---------------- Render: Dashboard ---------------- */
+function renderDashboard(){
+  const s = computeStats();
+  document.getElementById('statTotalTrips').textContent = s.totalTrips;
+  document.getElementById('statNetProfit').textContent = fmt(s.netProfit);
+  document.getElementById('statTotalExpenses').textContent = fmt(s.totalExpenses);
+  document.getElementById('statActiveTrips').textContent = s.activeTrips;
+  document.getElementById('navTripCount').textContent = s.totalTrips;
+  document.getElementById('statTripsDelta').textContent = s.totalTrips + ' trips logged';
+  document.getElementById('statProfitDelta').textContent = 'Margin ' + (s.totalRevenue? Math.round((s.netProfit/s.totalRevenue)*100):0) + '%';
+  document.getElementById('statExpDelta').textContent = 'Across ' + s.totalTrips + ' trips';
+  document.getElementById('statActiveSub').textContent = s.activeTrips + ' running now';
+
+  // Revenue vs Expense chart + Expense donut — drawn directly on canvas,
+  // no CDN or external library involved, so this always renders.
+  const brk = computeExpenseBreakdown();
+  const total = brk.diesel+brk.toll+brk.driver+brk.rto+brk.other;
+  document.getElementById('donutCenterAmt').textContent = fmt(total);
+  const donutLabels = ['Diesel','Toll','Driver Allowance','RTO','Loading','Unloading','Other'];
+  const donutColors = ['#4A4DE6','#FF7A45','#1A9E6B','#DE9A1F','#2FA7B8','#8B5FBF','#8C90A8'];
+  const donutData = [brk.diesel, brk.toll, brk.driver, brk.rto, brk.loading, brk.unloading, brk.other];
+
+  drawRevExpChart();
+  drawExpenseDonut(donutData, donutColors);
+
+  const legendHost = document.getElementById('donutLegend');
+  legendHost.innerHTML = donutLabels.map((l,i)=>{
+    const pct = total ? Math.round(donutData[i]/total*100) : 0;
+    return `<span class="legend-dot"><span class="sw" style="background:${donutColors[i]}"></span>${l} · ${pct}%</span>`;
+  }).join('');
+
+  // Recent activity
+  const recent = [...DB.trips].sort((a,b)=> new Date(b.start) - new Date(a.start)).slice(0,5);
+  document.getElementById('recentActivity').innerHTML = recent.map(t=>`
+    <div class="mini-row"><span class="t">${t.tripId} — ${clientName(t.client)}</span><span class="v">${fmt(t.revenue)}</span></div>
+  `).join('') || '<div class="empty-state">No trips yet</div>';
+  document.getElementById('lastUpdated').textContent = 'Updated just now';
+}
+
+/* ---------------- Render: Trips table ---------------- */
+function renderTrips(){
+  const search = (document.getElementById('tripSearch').value || '').toLowerCase();
+  let rows = DB.trips.filter(t=>{
+    if(ACTIVE_TRIP_FILTER !== 'all' && t.status !== ACTIVE_TRIP_FILTER) return false;
+    if(!search) return true;
+    return t.tripId.toLowerCase().includes(search) ||
+           clientName(t.client).toLowerCase().includes(search) ||
+           vehicleNumber(t.vehicle).toLowerCase().includes(search);
+  });
+  rows.sort((a,b)=> new Date(b.start) - new Date(a.start));
+
+  document.getElementById('tripsCountLabel').textContent = rows.length + ' trip' + (rows.length!==1?'s':'');
+
+  const tbody = document.getElementById('tripsTableBody');
+  if(rows.length===0){
+    tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state">No trips match your search.</div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = rows.map(t=>`
+    <tr>
+      <td class="cell-strong cell-mono">${t.tripId}</td>
+      <td class="cell-sub">${fmtDate(t.start)} – ${fmtDate(t.end)}</td>
+      <td>${clientName(t.client)}</td>
+      <td>${vehicleDriver(t.vehicle)}</td>
+      <td><span class="badge ${t.status==='closed'?'closed':'active'}">${t.status==='closed'?'Closed':'Active'}</span></td>
+      <td class="cell-mono">${fmt(t.revenue)}</td>
+      <td class="cell-mono" style="color:${t.profit>=0?'var(--good)':'var(--bad)'}">${fmt(t.profit)}</td>
+      <td>
+        <div class="row-actions">
+          <button class="icon-btn" title="View" onclick="viewTrip('${t.id}')">${iconEye()}</button>
+          <button class="icon-btn" title="Edit" onclick="openTripModal('${t.id}')">${iconEdit()}</button>
+          <button class="icon-btn danger" title="Delete" onclick="deleteTrip('${t.id}')">${iconTrash()}</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function vehicleDriver(vid){ const v = DB.vehicles.find(x=>x.id===vid); return v ? v.driver : '—'; }
+function fmtDate(iso){ const d = new Date(iso); return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); }
+
+document.getElementById('tripSearch').addEventListener('input', renderTrips);
+document.querySelectorAll('#tripFilterPills .pill').forEach(p=>{
+  p.addEventListener('click', ()=>{
+    document.querySelectorAll('#tripFilterPills .pill').forEach(x=>x.classList.remove('active'));
+    p.classList.add('active');
+    ACTIVE_TRIP_FILTER = p.dataset.filter;
+    renderTrips();
+  });
+});
+
+/* ---------------- Trip detail view ---------------- */
+function viewTrip(id){
+  const t = DB.trips.find(x=>x.id===id);
+  if(!t) return;
+  VIEWING_TRIP_ID = id;
+  document.getElementById('tdTitle').textContent = t.tripId;
+  document.getElementById('tdCrumb').textContent = clientName(t.client) + ' · ' + t.route;
+  const badge = document.getElementById('tdStatusBadge');
+  badge.textContent = t.status==='closed'?'Closed':'Active';
+  badge.className = 'badge ' + (t.status==='closed'?'closed':'active');
+  document.getElementById('tdKm').textContent = fmt1(t.km) + ' km';
+  document.getElementById('tdDiesel').textContent = fmt1(t.dieselL) + ' L';
+  document.getElementById('tdMileage').textContent = (t.km / (t.dieselL||1)).toFixed(2) + ' km/L';
+  document.getElementById('tdVehicle').textContent = vehicleNumber(t.vehicle) + ' · ' + vehicleDriver(t.vehicle);
+  document.getElementById('tdRevenue').textContent = fmt(t.revenue);
+  document.getElementById('tdExpenses').textContent = fmt(t.totalExp);
+  document.getElementById('tdProfit').textContent = fmt(t.profit);
+  document.getElementById('tdExpDiesel').textContent = fmt(t.dieselCost);
+  document.getElementById('tdExpToll').textContent = fmt(t.toll);
+  document.getElementById('tdExpDriver').textContent = fmt(t.driverAllowance);
+  document.getElementById('tdExpRto').textContent = fmt(t.rto);
+  document.getElementById('tdExpLoading').textContent = fmt(t.loading||0);
+  document.getElementById('tdExpUnloading').textContent = fmt(t.unloading||0);
+  document.getElementById('tdExpOther').textContent = fmt(t.other);
+  document.getElementById('tdLinkedBills').innerHTML = `
+    <div class="linked-bill">
+      <span class="bid">${t.billId}</span>
+      <span>${fmtDate(t.start)}</span>
+      <span class="badge ${t.billSettled?'settled':'pending'}">${t.billSettled?'Settled':'Pending'}</span>
+    </div>`;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-tripDetail').classList.add('active');
+}
+window.viewTrip = viewTrip;
+
+/* ---------------- Trip CRUD ---------------- */
+function populateTripSelects(excludeTripId){
+  const clientSel = document.getElementById('tripClient');
+  clientSel.innerHTML = DB.clients.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+  const vehicleSel = document.getElementById('tripVehicle');
+  // A vehicle (and its driver) already on another active trip can't be
+  // assigned to a new one — it only frees up once that trip is closed.
+  vehicleSel.innerHTML = DB.vehicles.map(v=>{
+    const busyTrip = DB.trips.find(t=> t.vehicle===v.id && t.status==='active' && t.id!==excludeTripId);
+    if(busyTrip){
+      return `<option value="${v.id}" disabled>${v.number} — ${v.driver} (busy: ${busyTrip.tripId})</option>`;
+    }
+    return `<option value="${v.id}">${v.number} — ${v.driver}</option>`;
+  }).join('');
+}
+
+function openTripModal(id){
+  const isEdit = !!id;
+  if(!isEdit && (DB.clients.length===0 || DB.vehicles.length===0)){
+    toast('Add at least one transport and one vehicle before creating a trip', 'error');
+    if(DB.clients.length===0) navigateTo('clients');
+    else navigateTo('vehicles');
+    return;
+  }
+  if(!isEdit){
+    const freeVehicles = DB.vehicles.filter(v=> !DB.trips.some(t=>t.vehicle===v.id && t.status==='active'));
+    if(freeVehicles.length===0){
+      toast('Every vehicle is already on an active trip — close one first or add another vehicle', 'error');
+      navigateTo('vehicles');
+      return;
+    }
+  }
+  populateTripSelects(id);
+  document.getElementById('tripModalTitle').textContent = isEdit ? 'Edit Trip' : 'New Trip';
+  document.getElementById('tripEditId').value = id || '';
+  if(isEdit){
+    const t = DB.trips.find(x=>x.id===id);
+    document.getElementById('tripClient').value = t.client;
+    document.getElementById('tripVehicle').value = t.vehicle;
+    document.getElementById('tripStart').value = t.start;
+    document.getElementById('tripEnd').value = t.end;
+    document.getElementById('tripRoute').value = t.route;
+    document.getElementById('tripStatus').value = t.status;
+    document.getElementById('tripKm').value = t.km;
+    document.getElementById('tripDieselL').value = t.dieselL;
+    document.getElementById('tripDieselCost').value = t.dieselCost;
+    document.getElementById('tripRevenue').value = t.revenue;
+    document.getElementById('tripAdvance').value = t.advance;
+    document.getElementById('tripToll').value = t.toll;
+    document.getElementById('tripDriverAllowance').value = t.driverAllowance;
+    document.getElementById('tripRto').value = t.rto;
+    document.getElementById('tripLoading').value = t.loading||0;
+    document.getElementById('tripUnloading').value = t.unloading||0;
+    document.getElementById('tripOther').value = t.other;
+  } else {
+    document.getElementById('tripStart').value = todayISO();
+    document.getElementById('tripEnd').value = todayISO();
+    document.getElementById('tripRoute').value = '';
+    document.getElementById('tripStatus').value = 'active';
+    ['tripKm','tripDieselL','tripDieselCost','tripRevenue','tripAdvance','tripToll','tripDriverAllowance','tripRto','tripLoading','tripUnloading','tripOther'].forEach(id=>document.getElementById(id).value = 0);
+  }
+  openModal('tripModalOverlay');
+}
+window.openTripModal = openTripModal;
+document.getElementById('addTripBtn').addEventListener('click', ()=>openTripModal(null));
+document.getElementById('newEntryBtn').addEventListener('click', ()=>{ navigateTo('trips'); openTripModal(null); });
+
+document.getElementById('saveTripBtn').addEventListener('click', ()=>{
+  const id = document.getElementById('tripEditId').value;
+  const num = (elId)=> Number(document.getElementById(elId).value) || 0;
+  const data = {
+    client: document.getElementById('tripClient').value,
+    vehicle: document.getElementById('tripVehicle').value,
+    start: document.getElementById('tripStart').value,
+    end: document.getElementById('tripEnd').value,
+    route: document.getElementById('tripRoute').value.trim() || 'Unspecified route',
+    status: document.getElementById('tripStatus').value,
+    km: num('tripKm'), dieselL: num('tripDieselL'), dieselCost: num('tripDieselCost'),
+    revenue: num('tripRevenue'), advance: num('tripAdvance'), toll: num('tripToll'),
+    driverAllowance: num('tripDriverAllowance'), rto: num('tripRto'), loading: num('tripLoading'), unloading: num('tripUnloading'), other: num('tripOther'),
+  };
+  data.totalExp = data.dieselCost + data.toll + data.driverAllowance + data.rto + data.loading + data.unloading + data.other;
+  data.profit = data.revenue - data.totalExp;
+
+  if(data.status === 'active'){
+    const conflict = DB.trips.find(t=> t.vehicle===data.vehicle && t.status==='active' && t.id!==id);
+    if(conflict){
+      toast(`${vehicleNumber(data.vehicle)} is already on active trip ${conflict.tripId} — close that trip before reassigning it`, 'error');
+      return;
+    }
+  }
+
+  if(id){
+    const t = DB.trips.find(x=>x.id===id);
+    Object.assign(t, data);
+    // Closing a trip auto-settles its bill, but don't undo a manual "settle"
+    // just because the trip is still active — only force it on when closed.
+    if(data.status === 'closed') t.billSettled = true;
+    toast('Trip ' + t.tripId + ' updated', 'success');
+  } else {
+    const newTrip = Object.assign({
+      id: uid('trip'),
+      tripId: 'TRP/2026/' + (9000+TRIP_SEQ),
+      billId: 'BILL/2026/' + (7899000 + BILL_SEQ),
+      billSettled: data.status === 'closed',
+    }, data);
+    TRIP_SEQ++; BILL_SEQ++;
+    DB.trips.push(newTrip);
+    toast('Trip ' + newTrip.tripId + ' created', 'success');
+  }
+  closeModal('tripModalOverlay');
+  renderAll();
+  saveToCloud();
+});
+
+function deleteTrip(id){
+  const t = DB.trips.find(x=>x.id===id);
+  if(!t) return;
+  confirmDelete(`Delete trip ${t.tripId}? This cannot be undone.`, ()=>{
+    DB.trips = DB.trips.filter(x=>x.id!==id);
+    toast('Trip deleted');
+    renderAll();
+    saveToCloud();
+    navigateTo('trips');
+  });
+}
+window.deleteTrip = deleteTrip;
+
+/* ---------------- Clients ---------------- */
+function renderClients(){
+  const search = (document.getElementById('clientSearch').value||'').toLowerCase();
+  let rows = DB.clients.filter(c=> !search || c.name.toLowerCase().includes(search) || c.phone.includes(search));
+  document.getElementById('clientCountLabel').textContent = rows.length + ' transport' + (rows.length!==1?'s':'');
+  document.getElementById('clientsFootCount').textContent = rows.length + ' of ' + DB.clients.length;
+  const tbody = document.getElementById('clientsTableBody');
+  if(rows.length===0){ tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state">No transports match your search.</div></td></tr>`; return; }
+  tbody.innerHTML = rows.map(c=>`
+    <tr>
+      <td class="cell-strong">${c.name}</td>
+      <td class="cell-mono">${c.phone}</td>
+      <td class="cell-sub">${c.address}</td>
+      <td class="cell-mono" style="color:${c.pending>0?'var(--bad)':'var(--good)'}">${fmt(c.pending)}</td>
+      <td class="cell-mono">${fmt(c.recent)}</td>
+      <td>
+        <div class="row-actions">
+          <button class="icon-btn" title="Edit" onclick="openClientModal('${c.id}')">${iconEdit()}</button>
+          <button class="icon-btn danger" title="Delete" onclick="deleteClient('${c.id}')">${iconTrash()}</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+document.getElementById('clientSearch').addEventListener('input', renderClients);
+
+function openClientModal(id){
+  document.getElementById('clientModalTitle').textContent = id ? 'Edit Transport' : 'Add Transport';
+  document.getElementById('clientEditId').value = id || '';
+  if(id){
+    const c = DB.clients.find(x=>x.id===id);
+    document.getElementById('clientName').value = c.name;
+    document.getElementById('clientPhone').value = c.phone;
+    document.getElementById('clientAddress').value = c.address;
+    document.getElementById('clientPending').value = c.pending;
+    document.getElementById('clientRecentPayment').value = c.recent;
+  } else {
+    document.getElementById('clientName').value = '';
+    document.getElementById('clientPhone').value = '';
+    document.getElementById('clientAddress').value = '';
+    document.getElementById('clientPending').value = 0;
+    document.getElementById('clientRecentPayment').value = 0;
+  }
+  openModal('clientModalOverlay');
+}
+window.openClientModal = openClientModal;
+document.getElementById('addClientBtn').addEventListener('click', ()=>openClientModal(null));
+
+document.getElementById('saveClientBtn').addEventListener('click', ()=>{
+  const name = document.getElementById('clientName').value.trim();
+  if(!name){ toast('Transport name is required', 'error'); return; }
+  const id = document.getElementById('clientEditId').value;
+  const data = {
+    name,
+    phone: document.getElementById('clientPhone').value.trim(),
+    address: document.getElementById('clientAddress').value.trim(),
+    pending: Number(document.getElementById('clientPending').value)||0,
+    recent: Number(document.getElementById('clientRecentPayment').value)||0,
+  };
+  if(id){
+    Object.assign(DB.clients.find(x=>x.id===id), data);
+    toast('Transport updated', 'success');
+  } else {
+    DB.clients.push(Object.assign({id: uid('c')}, data));
+    toast('Transport added', 'success');
+  }
+  closeModal('clientModalOverlay');
+  renderAll();
+  saveToCloud();
+});
+
+function deleteClient(id){
+  const c = DB.clients.find(x=>x.id===id);
+  confirmDelete(`Delete transport "${c.name}"? Their trips will keep showing the old name.`, ()=>{
+    DB.clients = DB.clients.filter(x=>x.id!==id);
+    toast('Transport deleted');
+    renderAll();
+    saveToCloud();
+  });
+}
+window.deleteClient = deleteClient;
+
+/* ---------------- Bills ---------------- */
+function renderBills(){
+  const search = (document.getElementById('billSearch').value||'').toLowerCase();
+  let rows = DB.trips.filter(t=>{
+    if(ACTIVE_BILL_FILTER==='pending' && t.billSettled) return false;
+    if(ACTIVE_BILL_FILTER==='settled' && !t.billSettled) return false;
+    if(!search) return true;
+    return t.billId.toLowerCase().includes(search) || clientName(t.client).toLowerCase().includes(search) || t.route.toLowerCase().includes(search);
+  });
+  document.getElementById('billsCountLabel').textContent = rows.length + ' bill' + (rows.length!==1?'s':'');
+  const tbody = document.getElementById('billsTableBody');
+  if(rows.length===0){ tbody.innerHTML = `<tr><td colspan="9"><div class="empty-state">No bills match your search.</div></td></tr>`; return; }
+  tbody.innerHTML = rows.map(t=>`
+    <tr>
+      <td class="cell-strong cell-mono">${t.billId}</td>
+      <td class="cell-sub">${fmtDate(t.start)}</td>
+      <td>${clientName(t.client)}<div class="cell-sub">${t.route}</div></td>
+      <td class="cell-mono">${fmt(t.revenue)}</td>
+      <td class="cell-mono">${fmt(t.advance)}</td>
+      <td class="cell-mono">${fmt(t.totalExp)}</td>
+      <td class="cell-mono" style="color:${t.profit>=0?'var(--good)':'var(--bad)'}">${fmt(t.profit)}</td>
+      <td><span class="badge ${t.billSettled?'settled':'pending'}">${t.billSettled?'Settled':'Pending'}</span></td>
+      <td>
+        <div class="row-actions">
+          <button class="icon-btn" title="View trip" onclick="viewTrip('${t.id}')">${iconEye()}</button>
+          ${t.billSettled ? '' : `<button class="icon-btn" title="Mark settled" onclick="settleBill('${t.id}')">${iconCheck()}</button>`}
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+document.getElementById('billSearch').addEventListener('input', renderBills);
+document.querySelectorAll('#billFilterPills .pill').forEach(p=>{
+  p.addEventListener('click', ()=>{
+    document.querySelectorAll('#billFilterPills .pill').forEach(x=>x.classList.remove('active'));
+    p.classList.add('active');
+    ACTIVE_BILL_FILTER = p.dataset.filter;
+    renderBills();
+  });
+});
+function settleBill(id){
+  const t = DB.trips.find(x=>x.id===id);
+  t.billSettled = true;
+  toast('Bill ' + t.billId + ' marked settled', 'success');
+  renderAll();
+  saveToCloud();
+}
+window.settleBill = settleBill;
+
+/* ---------------- Vehicles ---------------- */
+function renderVehicles(){
+  document.getElementById('vehiclesCountLabel').textContent = DB.vehicles.length + ' vehicles';
+  const tbody = document.getElementById('vehiclesTableBody');
+  if(DB.vehicles.length===0){ tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state">No vehicles yet.</div></td></tr>`; return; }
+  tbody.innerHTML = DB.vehicles.map(v=>{
+    const statusMap = {available:['closed','Available'], 'on-trip':['active','On Trip'], maintenance:['pending','Maintenance']};
+    const [cls,label] = statusMap[v.status] || ['active', v.status];
+    // Trip count / total KM are derived live from actual trip entries,
+    // not the stale placeholder values set when the vehicle was created.
+    const vTrips = DB.trips.filter(t=>t.vehicle===v.id);
+    const tripCount = vTrips.length;
+    const totalKm = vTrips.reduce((s,t)=>s+(t.km||0),0);
+    return `
+    <tr>
+      <td class="cell-strong cell-mono">${v.number}</td>
+      <td>${v.type}</td>
+      <td>${v.driver}</td>
+      <td><span class="badge ${cls}">${label}</span></td>
+      <td>${tripCount}</td>
+      <td class="cell-mono">${fmt1(totalKm)} km</td>
+      <td>
+        <div class="row-actions">
+          <button class="icon-btn" title="Edit" onclick="openVehicleModal('${v.id}')">${iconEdit()}</button>
+          <button class="icon-btn danger" title="Delete" onclick="deleteVehicle('${v.id}')">${iconTrash()}</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+function openVehicleModal(id){
+  document.getElementById('vehicleModalTitle').textContent = id ? 'Edit Vehicle' : 'Add Vehicle';
+  document.getElementById('vehicleEditId').value = id || '';
+  if(id){
+    const v = DB.vehicles.find(x=>x.id===id);
+    document.getElementById('vehicleNumber').value = v.number;
+    document.getElementById('vehicleType').value = v.type;
+    document.getElementById('vehicleDriver').value = v.driver;
+    document.getElementById('vehicleStatus').value = v.status;
+  } else {
+    document.getElementById('vehicleNumber').value = '';
+    document.getElementById('vehicleType').value = 'Truck';
+    document.getElementById('vehicleDriver').value = '';
+    document.getElementById('vehicleStatus').value = 'available';
+  }
+  openModal('vehicleModalOverlay');
+}
+window.openVehicleModal = openVehicleModal;
+document.getElementById('addVehicleBtn').addEventListener('click', ()=>openVehicleModal(null));
+document.getElementById('saveVehicleBtn').addEventListener('click', ()=>{
+  const number = document.getElementById('vehicleNumber').value.trim();
+  if(!number){ toast('Vehicle number is required', 'error'); return; }
+  const id = document.getElementById('vehicleEditId').value;
+  const data = {
+    number,
+    type: document.getElementById('vehicleType').value,
+    driver: document.getElementById('vehicleDriver').value.trim() || 'Unassigned',
+    status: document.getElementById('vehicleStatus').value,
+  };
+  if(id){
+    Object.assign(DB.vehicles.find(x=>x.id===id), data);
+    toast('Vehicle updated', 'success');
+  } else {
+    DB.vehicles.push(Object.assign({id: uid('v'), trips:0, km:0}, data));
+    toast('Vehicle added', 'success');
+  }
+  closeModal('vehicleModalOverlay');
+  renderAll();
+  saveToCloud();
+});
+function deleteVehicle(id){
+  const v = DB.vehicles.find(x=>x.id===id);
+  confirmDelete(`Delete vehicle ${v.number}?`, ()=>{
+    DB.vehicles = DB.vehicles.filter(x=>x.id!==id);
+    toast('Vehicle deleted');
+    renderAll();
+    saveToCloud();
+  });
+}
+window.deleteVehicle = deleteVehicle;
+
+/* ---------------- Settings ---------------- */
+document.getElementById('saveProfileBtn').addEventListener('click', async ()=>{
+  const newName = document.getElementById('settingsName').value.trim() || CURRENT_USER.name;
+  try{
+    const { error } = await sb.auth.updateUser({ data: { full_name: newName } });
+    if(error) throw error;
+    CURRENT_USER.name = newName;
+    document.getElementById('sideUserName').textContent = CURRENT_USER.name;
+    document.getElementById('sideAvatar').textContent = CURRENT_USER.name.charAt(0).toUpperCase();
+    toast('Profile saved', 'success');
+  } catch(err){
+    toast(err.message || 'Could not save profile', 'error');
+  }
+});
+document.getElementById('saveCompanyBtn').addEventListener('click', ()=> toast('Company settings saved', 'success'));
+document.getElementById('resetDataBtn').addEventListener('click', ()=>{
+  confirmDelete('Clear all data and start fresh? This only affects your account.', ()=>{
+    DB = seedData();
+    TRIP_SEQ = 1;
+    BILL_SEQ = 1;
+    toast('All data cleared', 'success');
+    renderAll();
+    saveToCloud();
+    navigateTo('dashboard');
+  });
+});
+
+/* ---------------- Icons ---------------- */
+function iconEye(){ return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.7"/></svg>`; }
+function iconEdit(){ return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 20h9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>`; }
+function iconTrash(){ return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0l-1 14a2 2 0 01-2 2H7a2 2 0 01-2-2L4 6h16z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>`; }
+function iconCheck(){ return `<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`; }
+
+/* ---------------- Render all ---------------- */
+function renderAll(){
+  renderDashboard();
+  renderTrips();
+  renderClients();
+  renderBills();
+  renderVehicles();
+}
+
+/* init selects on load */
+populateTripSelects();
+
+let resizeTimer = null;
+window.addEventListener('resize', ()=>{
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(()=>{
+    if(document.getElementById('page-dashboard').classList.contains('active')) renderDashboard();
+  }, 150);
+});
+
+</script>
+</body>
+</html>
