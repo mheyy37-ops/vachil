@@ -1056,6 +1056,9 @@ async function onSignedIn(user){
 async function enterApp(){
   document.getElementById('loginScreen').style.display = 'none';
   document.getElementById('appShell').style.display = 'block';
+  // Give the browser a valid "dashboard" history entry to land on when the
+  // very first back-press happens after signing in.
+  history.replaceState({ page: 'dashboard' }, '', '#dashboard');
   document.getElementById('sideUserName').textContent = CURRENT_USER.name;
   document.getElementById('sideAvatar').textContent = (CURRENT_USER.name.trim().charAt(0) || 'U').toUpperCase();
   document.getElementById('settingsSignedInAs').textContent = CURRENT_USER.email;
@@ -1110,7 +1113,9 @@ sb.auth.onAuthStateChange((event, session)=>{
 bootstrapAuth();
 
 /* ---------------- Navigation ---------------- */
-function navigateTo(pageId){
+let CURRENT_PAGE = 'dashboard';
+
+function navigateTo(pageId, pushHistory = true){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   const target = document.getElementById('page-'+pageId);
   if(target) target.classList.add('active');
@@ -1118,6 +1123,12 @@ function navigateTo(pageId){
     n.classList.toggle('active', n.dataset.page === pageId);
   });
   if(window.innerWidth <= 760) document.getElementById('sidebar').classList.remove('open');
+  CURRENT_PAGE = pageId;
+  // Record this page in the browser's history so the device/browser back
+  // button moves between pages inside the app instead of exiting it.
+  if(pushHistory){
+    history.pushState({ page: pageId }, '', '#' + pageId);
+  }
 }
 document.querySelectorAll('.nav-item[data-page]').forEach(btn=>{
   btn.addEventListener('click', ()=> navigateTo(btn.dataset.page));
@@ -1126,6 +1137,17 @@ document.querySelectorAll('.quicklink[data-page]').forEach(btn=>{
   btn.addEventListener('click', ()=> navigateTo(btn.dataset.page));
 });
 document.getElementById('backToTrips').addEventListener('click', ()=> navigateTo('trips'));
+
+// Intercept the browser/device back (and forward) button so it navigates
+// within the app instead of leaving the page entirely.
+window.addEventListener('popstate', (e)=>{
+  const state = e.state;
+  if(state && state.page === 'tripDetail' && state.tripId){
+    viewTrip(state.tripId, false);
+  } else {
+    navigateTo((state && state.page) || 'dashboard', false);
+  }
+});
 
 /* ---------------- Modal helpers ---------------- */
 function openModal(id){ document.getElementById(id).classList.add('open'); }
@@ -1415,7 +1437,7 @@ document.querySelectorAll('#tripFilterPills .pill').forEach(p=>{
 });
 
 /* ---------------- Trip detail view ---------------- */
-function viewTrip(id){
+function viewTrip(id, pushHistory = true){
   const t = DB.trips.find(x=>x.id===id);
   if(!t) return;
   VIEWING_TRIP_ID = id;
@@ -1446,6 +1468,12 @@ function viewTrip(id){
     </div>`;
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.getElementById('page-tripDetail').classList.add('active');
+  CURRENT_PAGE = 'tripDetail';
+  // Record trip detail views in history too, so the back button steps out
+  // of a trip's detail view instead of leaving the app entirely.
+  if(pushHistory){
+    history.pushState({ page: 'tripDetail', tripId: id }, '', '#trip-' + id);
+  }
 }
 window.viewTrip = viewTrip;
 
